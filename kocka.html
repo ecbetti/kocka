@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saját 3D Kocka Model</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Ne legyen görgetősáv */
+            background: radial-gradient(#2c3e50, #000000); /* Egy kis sötét háttér */
+        }
+        canvas {
+            display: block;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-family: sans-serif;
+            pointer-events: none; /* Ne zavarjon bele a kattintásba */
+        }
+    </style>
+</head>
+<body>
+
+<div id="info"><h1>Egy Forgó 3D Kocka</h1><p>Three.js használatával</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    // 1. Jelenet (Scene) létrehozása
+    const scene = new THREE.Scene();
+
+    // 2. Kamera (Camera) létrehozása
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 5; // Hátrébb visszük a kamerát, hogy lássuk a kockát
+
+    // 3. Renderelő (Renderer) létrehozása
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // 4. A KOCKA (Cube) modell létrehozása
+    // Geometria: ez adja meg az alakot (szélesség, magasság, mélység)
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
+
+    // Anyag (Material): ez adja meg, hogy nézzen ki
+    // Használhatunk képet (texture) vagy színeket. Most színeket adunk az oldalaknak.
+    const materials = [
+        new THREE.MeshBasicMaterial({ color: 0xff477e }), // Jobb
+        new THREE.MeshBasicMaterial({ color: 0x4cc9f0 }), // Bal
+        new THREE.MeshBasicMaterial({ color: 0x7209b7 }), // Fent
+        new THREE.MeshBasicMaterial({ color: 0xffd166 }), // Lent
+        new THREE.MeshBasicMaterial({ color: 0x06d6a0 }), // Elöl
+        new THREE.MeshBasicMaterial({ color: 0xff9f1c })  // Hátul
+    ];
+
+    // A geometria és az anyag összekapcsolása egy hálóvá (Mesh)
+    const cube = new THREE.Mesh(geometry, materials);
+    scene.add(cube); // Hozzáadjuk a jelenethez
+
+    // 5. Animációs ciklus (Animation Loop)
+    function animate() {
+        requestAnimationFrame(animate);
+
+        // Forgatás minden képkockánál
+        cube.rotation.x += 0.01;
+        cube.rotation.y += 0.01;
+
+        // Jelenet renderelése a kamerával
+        renderer.render(scene, camera);
+    }
+
+    // Ablak átméretezés kezelése
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    animate(); // Indítás
+</script>
+
+</body>
+</html>
